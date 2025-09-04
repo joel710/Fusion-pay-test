@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Paiement MoneyFusion</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+  <h2>Tester un paiement</h2>
+  <form id="paymentForm">
+    <label>Nom du client :</label><br>
+    <input type="text" id="nomclient" value="John Doe" required><br><br>
+
+    <label>Numéro (Mobile Money) :</label><br>
+    <input type="text" id="numeroSend" value="01010101" required><br><br>
+
+    <label>Montant :</label><br>
+    <input type="number" id="totalPrice" value="200" required><br><br>
+
+    <button type="submit">Payer</button>
+  </form>
+
+  <p id="result"></p>
+
+  <script>
+    const apiUrl = "ton url api de fusion pay"; // Remplace avec ton endpoint fourni par le dashboard
+
+    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const paymentData = {
+        totalPrice: parseInt(document.getElementById("totalPrice").value),
+        article: [{ produit: parseInt(document.getElementById("totalPrice").value) }],
+        personal_Info: [{ userId: 1, orderId: Date.now() }],
+        numeroSend: document.getElementById("numeroSend").value,
+        nomclient: document.getElementById("nomclient").value,
+        return_url: "https://your-domain.com/callback",
+        webhook_url: "https://your-domain.com/my-webhook-url",
+      };
+
+      try {
+        const response = await axios.post(apiUrl, paymentData, {
+          headers: { "Content-Type": "application/json" },
+        });
+
+        if (response.data.statut) {
+          document.getElementById("result").innerHTML =
+            `Paiement initié : <a href="${response.data.url}" target="_blank">Cliquez ici pour continuer</a>`;
+        } else {
+          document.getElementById("result").innerText = "Erreur: " + response.data.message;
+        }
+      } catch (error) {
+        console.error(error);
+        document.getElementById("result").innerText = "Une erreur est survenue.";
+      }
+    });
+  </script>
+</body>
+</html>
+
+
